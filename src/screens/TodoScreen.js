@@ -41,12 +41,34 @@ export default function TodoScreen({ navigation }) {
     setTask('');
   };
   
-  
+  // função para excluir tarefa
+  const handleDeleteTask = (id) =>{
+      console.log(id)
+
+      //filtrar todas as tarefas diferentes do ID informado
+      const filteredTask = TaskList.filter(item => item.id !== id) 
+
+      //atualizar a lista
+      setTaskList(filteredTask)
+  };
+
+  const handleToggleTask = (id, completed) => {
+ 
+    console.log(id, completed);
+    const updatedTasks = TaskList.map(item => {
+      if (item.id === id) {
+        return { ...item, completed: !completed }
+      }
+      return item;
+    });
+    setTaskList
+    (updatedTasks);
+  };
   
   // função apenas visual para redenrizar cada item
   const renderTodoItem = ({ item }) => (
     <View style={styles.taskContainer}>
-      <TouchableOpacity style={styles.taskTextContainer}>
+      <TouchableOpacity style={styles.taskTextContainer} onPress={() => handleToggleTask(item.id, item.completed)}>
         <View style={[styles.circle, item.completed && styles.circleCompleted]}>
           {item.completed && <Text style={styles.checkMark}>✓</Text>}
           <Text style={styles.checkMark}></Text>
@@ -55,11 +77,11 @@ export default function TodoScreen({ navigation }) {
         <Text
           style={[styles.taskText, item.completed && styles.taskTextCompleted]}
         >
-          {item.text}
+          {item.text} 
         </Text>
 
       </TouchableOpacity>
-      <TouchableOpacity style={styles.deleteButton}>
+      <TouchableOpacity style={styles.deleteButton} onPress={() => handleDeleteTask(item.id) }>
         <Text style={styles.deleteButtonText}>X</Text>
       </TouchableOpacity>
     </View>
@@ -68,7 +90,7 @@ export default function TodoScreen({ navigation }) {
     <View style={styles.container}>
       <View style={styles.headerContainer}>
         <Text style={styles.title}>Minha Lista de Tarefas</Text>
-        <Text style={styles.subtitle}>1 tarefa pendente</Text>
+        <Text style={styles.subtitle}>  {TaskList.filter((task) => !task.completed).length} tarefa pendente</Text>
       </View>
       <FlatList
         data={TaskList}
